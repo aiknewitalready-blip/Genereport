@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genereport - Google Ads Report Generator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f8f7f5 0%, #f0ede8 100%);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 2rem;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #0f6e56;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: white;
+      font-size: 14px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 500;
+      margin: 0;
+      color: #1a1a1a;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .form-card {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group:last-of-type {
+      margin-bottom: 2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.75rem 0.875rem;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #0f6e56;
+      box-shadow: 0 0 0 3px rgba(15, 110, 86, 0.1);
+    }
+
+    input::placeholder {
+      color: #999;
+    }
+
+    .upload-area {
+      border: 2px dashed #d0d0d0;
+      border-radius: 8px;
+      padding: 2rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fafafa;
+    }
+
+    .upload-area:hover {
+      border-color: #999;
+      background: #f5f5f5;
+    }
+
+    .upload-area.active {
+      border-color: #0f6e56;
+      background: rgba(15, 110, 86, 0.05);
+    }
+
+    .upload-area.file-loaded {
+      border-color: #0f6e56;
+      background: rgba(15, 110, 86, 0.05);
+    }
+
+    .upload-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .upload-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+
+    .upload-hint {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .upload-label.file-name {
+      color: #0f6e56;
+      word-break: break-all;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: #0f6e56;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:hover:not(:disabled) {
+      background: #085041;
+    }
+
+    button:disabled {
+      background: #d0d0d0;
+      color: #999;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .message {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .message.success {
+      background: rgba(99, 153, 34, 0.1);
+      color: #3b6d11;
+      border: 1px solid rgba(99, 153, 34, 0.2);
+    }
+
+    .message.error {
+      background: rgba(226, 75, 74, 0.1);
+      color: #a32d2d;
+      border: 1px solid rgba(226, 75, 74, 0.2);
+    }
+
+    .message.loading {
+      background: rgba(24, 95, 165, 0.1);
+      color: #185fa5;
+      border: 1px solid rgba(24, 95, 165, 0.2);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #999;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo-badge">
+        <div class="logo-icon">G</div>
+        <span style="font-size: 14px; font-weight: 500; color: #1a1a1a;">Genereport</span>
+      </div>
+      <h1>Genereport</h1>
+      <p class="subtitle">Genera report Google Ads in automatico</p>
+    </div>
+
+    <div class="form-card">
+      <form id="reportForm">
+        <div id="messageBox"></div>
+
+        <div class="form-group">
+          <label>Screenshot</label>
+          <div class="upload-area" id="uploadArea">
+            <span class="upload-icon" id="uploadIcon">📁</span>
+            <div class="upload-label" id="uploadLabel">Trascina o clicca</div>
+            <div class="upload-hint" id="uploadHint">per selezionare screenshot</div>
+          </div>
+          <input type="file" id="fileInput" class="file-input" accept="image/*" required />
+        </div>
+
+        <div class="form-group">
+          <label for="hotelName">Nome Hotel</label>
+          <input type="text" id="hotelName" placeholder="es. Hotel Jagdhof" required />
+        </div>
+
+        <div class="form-group">
+          <label for="emailAddress">Email destinazione</label>
+          <input type="email" id="emailAddress" placeholder="nome@brandnamic.com" required />
+        </div>
+
+        <button type="submit" id="submitBtn" disabled>
+          <span>Genera Report</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="footer">
+      Report inviato automaticamente all'indirizzo email specificato
+    </div>
+  </div>
+
+  <script>
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const form = document.getElementById('reportForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const messageBox = document.getElementById('messageBox');
+    const uploadLabel = document.getElementById('uploadLabel');
+    const uploadHint = document.getElementById('uploadHint');
+    const uploadIcon = document.getElementById('uploadIcon');
+    let selectedFile = null;
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('active');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('active');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('active');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        handleFileSelect(files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        handleFileSelect(e.target.files[0]);
+      }
+    });
+
+    function handleFileSelect(file) {
+      if (file.type.startsWith('image/')) {
+        selectedFile = file;
+        uploadIcon.textContent = '✓';
+        uploadLabel.textContent = file.name;
+        uploadLabel.classList.add('file-name');
+        uploadHint.textContent = 'Clicca per cambiare';
+        uploadArea.classList.add('file-loaded');
+        submitBtn.disabled = false;
+      } else {
+        showMessage('Solo immagini consentite', 'error');
+      }
+    }
+
+    function showMessage(text, type) {
+      const msgEl = document.createElement('div');
+      msgEl.className = `message ${type}`;
+      
+      let icon = '';
+      if (type === 'success') {
+        icon = '✓';
+      } else if (type === 'loading') {
+        icon = '<span class="spinner"></span>';
+      } else {
+        icon = '⚠';
+      }
+      
+      msgEl.innerHTML = `<span>${icon}</span> <span>${text}</span>`;
+      messageBox.innerHTML = '';
+      messageBox.appendChild(msgEl);
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const hotel = document.getElementById('hotelName').value.trim();
+      const email = document.getElementById('emailAddress').value.trim();
+
+      if (!selectedFile || !hotel || !email) {
+        showMessage('Completa tutti i campi', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      showMessage('Elaborazione in corso...', 'loading');
+
+      try {
+        const formData = new FormData();
+        formData.append('screenshot', selectedFile);
+        formData.append('cliente', hotel);
+        formData.append('email', email);
+
+        const webhookUrl = 'https://n8n.bnamic.com/webhook/eafeaf34-07c1-4dda-b979-21a3cc13458c';
+        
+        const response = await fetch(webhookUrl, {
+          method: 'POST',
+          body: formData
+        });
+
+        if (response.ok || response.status === 200) {
+          showMessage('Report generato e inviato!', 'success');
+          form.reset();
+          selectedFile = null;
+          uploadIcon.textContent = '📁';
+          uploadLabel.textContent = 'Trascina o clicca';
+          uploadLabel.classList.remove('file-name');
+          uploadHint.textContent = 'per selezionare screenshot';
+          uploadArea.classList.remove('file-loaded');
+          
+          setTimeout(() => {
+            messageBox.innerHTML = '';
+            submitBtn.disabled = false;
+          }, 2000);
+        } else {
+          showMessage('Errore nella trasmissione. Riprova.', 'error');
+          submitBtn.disabled = false;
+        }
+      } catch (err) {
+        showMessage('Errore di connessione. Controlla il webhook URL.', 'error');
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
