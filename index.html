@@ -370,7 +370,8 @@
         formData.append('cliente', hotel);
         formData.append('email', email);
 
-        const webhookUrl = 'https://n8n.bnamic.com/form/eafeaf34-07c1-4dda-b979-21a3cc13458c';
+        // URL aggiornato al nodo Webhook di n8n
+        const webhookUrl = 'https://n8n.bnamic.com/webhook/eafeaf34-07c1-4dda-b979-21a3cc13458c';
         
         const response = await fetch(webhookUrl, {
           method: 'POST',
